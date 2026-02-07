@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>我们的专属纪念册</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: "Microsoft YaHei", sans-serif;
+            background: linear-gradient(135deg, #ffccd5 0%, #ffb6c1 100%);
+            min-height: 100vh;
+            padding: 50px 20px;
+            overflow-x: hidden;
+        }
+        /* 照片轮播区 */
+        .carousel-container {
+            position: relative;
+            width: 400px;
+            height: 400px;
+            margin: 0 auto 40px;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+        .carousel-slide {
+            display: none;
+            width: 100%;
+            height: 100%;
+        }
+        .carousel-slide img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .carousel-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255,255,255,0.8);
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-size: 20px;
+            cursor: pointer;
+            z-index: 10;
+        }
+        .prev-btn { left: 15px; }
+        .next-btn { right: 15px; }
+        /* 核心信息区 */
+        .info-section {
+            text-align: center;
+            color: #d63384;
+            margin-bottom: 50px;
+        }
+        .days-count {
+            font-size: 40px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+        .meet-info {
+            font-size: 20px;
+            margin-bottom: 20px;
+            opacity: 0.9;
+        }
+        .wish-text {
+            font-size: 22px;
+            line-height: 1.8;
+        }
+        /* 重要纪念日倒计时 */
+        .countdown-section {
+            background: rgba(255,255,255,0.9);
+            padding: 25px;
+            border-radius: 15px;
+            margin: 0 auto 50px;
+            width: 90%;
+            max-width: 500px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .countdown-title {
+            color: #d63384;
+            font-size: 24px;
+            margin-bottom: 15px;
+        }
+        .countdown-display {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+        .countdown-item {
+            text-align: center;
+        }
+        .countdown-number {
+            font-size: 32px;
+            font-weight: bold;
+            color: #d63384;
+        }
+        .countdown-label {
+            font-size: 14px;
+            color: #666;
+        }
+        /* 留言板 */
+        .message-board {
+            background: rgba(255,255,255,0.9);
+            padding: 30px;
+            border-radius: 15px;
+            margin: 0 auto;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .board-title {
+            color: #d63384;
+            font-size: 24px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .message-input {
+            width: 100%;
+            height: 100px;
+            padding: 15px;
+            border: 2px solid #ffb6c1;
+            border-radius: 10px;
+            resize: none;
+            font-size: 16px;
+            margin-bottom: 15px;
+        }
+        .submit-btn {
+            display: block;
+            margin: 0 auto;
+            background: #ff69b4;
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .submit-btn:hover {
+            background: #ff1493;
+        }
+        .messages-list {
+            margin-top: 25px;
+            max-height: 250px;
+            overflow-y: auto;
+        }
+        .message-item {
+            background: #fff0f5;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        .message-text {
+            color: #333;
+            margin-bottom: 8px;
+        }
+        .message-time {
+            font-size: 12px;
+            color: #999;
+            text-align: right;
+        }
+        /* 飘落爱心动画 */
+        .heart {
+            position: fixed;
+            color: #ff69b4;
+            font-size: 20px;
+            opacity: 0.7;
+            animation: fall linear infinite;
+        }
+        @keyframes fall {
+            0% {
+                transform: translateY(-10vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(110vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        /* 音乐控制按钮 */
+        .music-control {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: rgba(255,255,255,0.9);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+            z-index: 100;
+        }
+        .music-control i {
+            font-size: 24px;
+            color: #d63384;
+        }
+    </style>
+</head>
+<body>
+    <!-- 背景音乐 -->
+    <audio id="bgMusic" loop>
+        <!-- 替换成你的音乐链接 -->
+        <source src="https://your-music-url.mp3" type="audio/mpeg">
+        你的浏览器不支持音频播放
+    
+
+    <!-- 音乐控制按钮 -->
+    <div class="music-control" onclick="toggleMusic()">
+        <i id="musicIcon">🎵</i>
+    </div>
+
+    <!-- 照片轮播 -->
+    <div class="carousel-container">
+        <div class="carousel-slide active">
+            < img src="https://phototj.photo.store.qq.com/psc?/V11nWRfx0U…JImg!!/mnull&bo=QAZgCQAPgBYRCYg!&rf=photolist&t=5
+        </div>.jpg" alt="合照1">
+        </div>
+        <div class="carousel-slide">
+            < img src="https://phototj.photo.store.qq.com/psc?/V11nWRfx0U…C4hHz8ZxP*trA!!/b&bo=QAZgCQAPgBYRCYg!&rf=viewer_4.jpg" alt="合照2">
+        </div>
+        <div class="carousel-slide">
+            < img src="https://your-photo-3.jpg" alt="合照3">
+        </div>
+        <button class="carousel-btn prev-btn" onclick="prevSlide()">‹</button>
+        <button class="carousel-btn next-btn" onclick="nextSlide()">›</button>
+    </div>
+
+    <!-- 核心信息区 -->
+    <div class="info-section">
+        <div class="days-count">我们在一起<span id="days">0</span>天了</div>
+        <div class="meet-info">💘 我们第一次在辽宁朝阳相遇</div>
+        <div class="wish-text">希望以后的生活里一直都有你</div>
+    </div>
+
+    <!-- 纪念日倒计时 -->
+    <div class="countdown-section">
+        <div class="countdown-title">🎁 下一个纪念日：我们的10周年</div>
+        <div class="countdown-display">
+            <div class="countdown-item">
+                <div class="countdown-number" id="daysLeft">0</div>
+                <div class="countdown-label">天</div>
+            </div>
+            <div class="countdown-item">
+                <div class="countdown-number" id="hoursLeft">0</div>
+                <div class="countdown-label">时</div>
+            </div>
+            <div class="countdown-item">
+                <div class="countdown-number" id="minutesLeft">0</div>
+                <div class="countdown-label">分</div>
+            </div>
+            <div class="countdown-item">
+                <div class="countdown-number" id="secondsLeft">0</div>
+                <div class="countdown-label">秒</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 留言板 -->
+    <div class="message-board">
+        <div class="board-title">💬 我们的悄悄话</div>
+        <textarea class="message-input" id="messageInput" placeholder="写下想对彼此说的话..."></textarea>
+        <button class="submit-btn" onclick="addMessage()">发送留言</button>
+        <div class="messages-list" id="messagesList"></div>
+    </div>
+
+    <script>
+        // 1. 设置相遇日期（格式：年, 月-1, 日）
+        const meetDate = new Date(219, 4, 21);
+        // 2. 设置下一个纪念日日期
+        const nextAnniversary = new Date(2026, 2, 14);
+
+        // 计算在一起的天数
+        function calculateDays() {
+            const now = new Date();
+            const days = Math.floor((now - meetDate) / (1000 * 60 * 60 * 24));
+            document.getElementById('days').textContent = days;
+        }
+        calculateDays();
+
+        // 纪念日倒计时
+        function updateCountdown() {
+            const now = new Date();
+            const diff = nextAnniversary - now;
+            if (diff <= 0) {
+                document.querySelector('.countdown-title').textContent = "🎉 纪念日快乐！";
+                document.querySelector('.countdown-display').style.display = 'none';
+                return;
+            }
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+            document.getElementById('daysLeft').textContent = days;
+            document.getElementById('hoursLeft').textContent = hours;
+            document.getElementById('minutesLeft').textContent = minutes;
+            document.getElementById('secondsLeft').textContent = seconds;
+        }
+        updateCountdown();
+        setInterval(updateCountdown, 1000);
+
+        // 照片轮播
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.carousel-slide');
+        function showSlide(index) {
+            slides.forEach(slide => slide.style.display = 'none');
+            slides[index].style.display = 'block';
+        }
+        function nextSlide() {
+            currentSlide = (currentSlide + 1) % slides.length;
+            showSlide(currentSlide);
+        }
+        function prevSlide() {
+            currentSlide = (currentSlide - 1 + slides.length) % slides.length;
+            showSlide(currentSlide);
+        }
+        showSlide(currentSlide);
+        // 自动轮播
+        setInterval(nextSlide, 5000);
+
+        // 留言板功能
+        function addMessage() {
+            const input = document.getElementById('messageInput');
+            const text = input.value.trim();
+            if (text === '') return;
+            const now = new Date();
+            const timeStr = now.toLocaleString();
+            const messageItem = document.createElement('div');
+            messageItem.className = 'message-item';
+            messageItem.innerHTML = `
+                <div class="message-text">${text}</div>
+                <div class="message-time">${timeStr}</div>
+            `;
+            document.getElementById('messagesList').prepend(messageItem);
+            input.value = '';
+        }
+
+        // 飘落爱心
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.className = 'heart';
+            heart.textContent = '💖';
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.animationDuration = (Math.random() * 3 + 2) + 's';
+            document.body.appendChild(heart);
+            setTimeout(() => heart.remove(), 5000);
+        }
+        setInterval(createHeart, 300);
+
+        // 背景音乐控制
+        const bgMusic = document.getElementById('bgMusic');
+        const musicIcon = document.getElementById('musicIcon');
+        let isPlaying = false;
+
+        // 页面加载后尝试自动播放
+        window.addEventListener('load', () => {
+            // 浏览器自动播放策略：需要用户交互后才能播放，所以先静音加载
+            bgMusic.muted = true;
+            bgMusic.play().then(() => {
+                // 加载成功后取消静音
+                bgMusic.muted = false;
+                isPlaying = true;
+                musicIcon.textContent = '🎵';
+            }).catch(err => {
+                console.log('自动播放被阻止，等待用户交互');
+                musicIcon.textContent = '🔇';
+            });
+        });
+
+        // 点击按钮切换播放/暂停
+        function toggleMusic() {
+            if (isPlaying) {
+                bgMusic.pause();
+                musicIcon.textContent = '🔇';
+            } else {
+                bgMusic.play();
+                musicIcon.textContent = '🎵';
+            }
+            isPlaying = !isPlaying;
+        }
+    </script>
+</body>
+</html>
